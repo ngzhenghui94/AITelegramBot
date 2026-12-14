@@ -46,13 +46,19 @@ npm start
 
 The image build uses only the installed OMP binary and `Dockerfile.agent`. It does not send the repository, `.env`, or your personal OMP configuration to Docker. It includes Git, Node.js/npm, Python, and Chromium for agent work.
 
-Wait for `Polling started for @...`, then open the bot's private chat and send `/start`. Example tasks:
+Wait for `Polling started`, then open the bot's private chat and send `/start`. Example tasks:
 
 - "List the files in your workspace."
 - "Write a Python script that validates a CSV file, then run it on a small sample."
 - "Read this documentation URL and explain the important changes."
 
 Only one polling process may use a bot token. Keep the machine and Docker engine running. Use a process supervisor if you need automatic restart after a polling/network failure or reboot; `npm start` itself does not install one.
+
+## Managed Linux deployment
+
+Use `deploy/telegram-omp.service` for polling instead of PM2. Install the application and its production dependencies in `/srv/apps/telegram-omp`, owned by root and not writable by either service. Create separate non-login system users `telegram-bot` and `telegram-worker` with matching private groups. Install the three units in `/etc/systemd/system`, reload systemd and enable `telegram-omp-worker.socket` and `telegram-omp.service`. Stop the old poller before copying `.agent-state/` into `/var/lib/telegram-bot/` (owner `telegram-bot`, mode 0700) and starting the service. Preserve both existing Docker volumes.
+
+Keep root-only systemd environment files under `/etc/telegram-omp/`. Put `ADMINID` in both. `bot.env` holds the Telegram token, optional OpenAI and Redis credentials, model selection, timeouts and rate limits. `worker.env` holds the Anthropic and search credentials, image and cost settings. Never give the poller Docker access. The socket-activated worker service alone has Docker privileges; it accepts one session at a time for the configured owner. Treat its code and configuration as privileged. Stop the poller before restarting the worker or updating its image. If cleanup fails, inspect the remaining labelled container before restarting the worker service.
 
 ## Commands
 

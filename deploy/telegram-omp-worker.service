@@ -1,0 +1,34 @@
+[Unit]
+Description=Restricted launcher for the Telegram OMP container
+Requires=telegram-omp-worker.socket docker.service
+After=telegram-omp-worker.socket docker.service
+
+[Service]
+User=telegram-worker
+Group=telegram-worker
+SupplementaryGroups=docker
+WorkingDirectory=/srv/apps/telegram-omp
+EnvironmentFile=/etc/telegram-omp/worker.env
+Environment=HOME=/tmp
+ExecStart=/usr/bin/node scripts/worker.js
+KillMode=mixed
+TimeoutStopSec=45s
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+LimitCORE=0
+TasksMax=64
+MemoryMax=384M

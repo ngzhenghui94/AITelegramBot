@@ -1,0 +1,41 @@
+[Unit]
+Description=Private Telegram OMP poller
+Requires=telegram-omp-worker.socket
+After=network-online.target telegram-omp-worker.socket telegram-omp-worker.service
+Wants=network-online.target
+
+[Service]
+User=telegram-bot
+Group=telegram-bot
+WorkingDirectory=/srv/apps/telegram-omp
+EnvironmentFile=/etc/telegram-omp/bot.env
+Environment=OMP_STATE_DIR=/var/lib/telegram-bot
+Environment=OMP_WORKER_SOCKET=/run/telegram-omp-worker.sock
+StateDirectory=telegram-bot
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node scripts/start.js
+Restart=always
+RestartSec=10s
+TimeoutStopSec=60s
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+InaccessiblePaths=-/run/docker.sock -/run/containerd -/etc/telegram-omp
+LimitCORE=0
+TasksMax=64
+MemoryMax=768M
+
+[Install]
+WantedBy=multi-user.target

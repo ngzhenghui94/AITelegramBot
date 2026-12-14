@@ -44,7 +44,9 @@ async function main() {
   let offset = 0;
   let ready = false;
   try {
-    for (const name of ['TELEGRAM_BOT_API_KEY', 'ANTHROPIC_API_KEY', 'ADMINID']) {
+    const required = ['TELEGRAM_BOT_API_KEY', 'ADMINID'];
+    if (!process.env.OMP_WORKER_SOCKET) required.push('ANTHROPIC_API_KEY');
+    for (const name of required) {
       if (!process.env[name]) {
         throw new Error(`Missing ${name}; configure it in .env before running npm start.`);
       }
@@ -53,7 +55,7 @@ async function main() {
       throw new Error('ADMINID must be the positive numeric Telegram user ID allowed to use this private agent.');
     }
     await checkAgentRuntime();
-    const bot = await telegramRequest('getMe');
+    await telegramRequest('getMe');
     const webhook = await telegramRequest('getWebhookInfo');
     if (webhook.url) {
       throw new Error('A webhook is configured. Run npm run delete-webhook before starting local polling.');
@@ -67,7 +69,7 @@ async function main() {
         allowed_updates: ['message', 'callback_query'],
       });
       if (!ready) {
-        logger.info(`Polling started for @${bot.username}. Press Ctrl+C to stop.`);
+        logger.info('Polling started. Press Ctrl+C to stop.');
         ready = true;
       }
       for (const update of updates) {

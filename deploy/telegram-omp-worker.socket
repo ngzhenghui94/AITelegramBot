@@ -1,0 +1,11 @@
+[Unit]
+Description=Private Telegram OMP worker channel
+
+[Socket]
+ListenStream=/run/telegram-omp-worker.sock
+SocketUser=telegram-bot
+SocketMode=0600
+RemoveOnStop=yes
+
+[Install]
+WantedBy=sockets.target
