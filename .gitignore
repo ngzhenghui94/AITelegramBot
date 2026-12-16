@@ -1,3 +1,7 @@
 .env
+.env.*
+.env example
+logs/
+*.log
 node_modules
 .agent-state/

@@ -3,6 +3,7 @@
 // Polling requires an empty webhook URL. Keep this utility for migration/status.
 
 import dotenv from 'dotenv';
+import logger from '../lib/logger.js';
 dotenv.config();
 
 const TELEGRAM_API_BASE = 'https://api.telegram.org/bot';
@@ -30,7 +31,7 @@ async function deleteWebhook() {
   if (data.ok) {
     console.log('Webhook deleted successfully; pending updates are preserved.');
   } else {
-    console.error('Failed to delete webhook:', data.description);
+    logger.error('Failed to delete webhook:', data.description);
     process.exit(1);
   }
 }
@@ -43,9 +44,9 @@ async function getWebhookInfo() {
   
   if (data.ok) {
     console.log('Webhook info:');
-    console.log(JSON.stringify(data.result, null, 2));
+    logger.info(JSON.stringify({ ...data.result, url: data.result.url ? '[configured]' : '' }, null, 2));
   } else {
-    console.error('Failed to get webhook info:', data.description);
+    logger.error('Failed to get webhook info:', data.description);
     process.exit(1);
   }
 }
@@ -62,11 +63,16 @@ if (args.length === 0) {
 
 const command = args[0];
 
-if (command === '--delete') {
-  deleteWebhook();
-} else if (command === '--info') {
-  getWebhookInfo();
-} else {
-  console.error('Invalid argument. Use --delete or --info.');
-  process.exit(1);
+try {
+  if (command === '--delete') {
+    await deleteWebhook();
+  } else if (command === '--info') {
+    await getWebhookInfo();
+  } else {
+    console.error('Invalid argument. Use --delete or --info.');
+    process.exitCode = 1;
+  }
+} catch (error) {
+  logger.error(error.message);
+  process.exitCode = 1;
 }
